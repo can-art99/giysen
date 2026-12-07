@@ -140,13 +140,24 @@ const EX='<button type="button" class="ex" data-q="siyah eşofman">Siyah eşofma
 const tr=q=>'https://www.trendyol.com/sr?q='+encodeURIComponent(q),hb=q=>'https://www.hepsiburada.com/ara?q='+encodeURIComponent(q),tl=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL',up=s=>s[0].toLocaleUpperCase('tr')+s.slice(1),wait=m=>new Promise(r=>setTimeout(r,m));
 const C=[['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Bursa',40.19,29.06],['Antalya',36.9,30.7],['Adana',37,35.32],['Konya',37.87,32.48],['Gaziantep',37.07,37.38],['Trabzon',41,39.72],['Erzurum',39.9,41.27]];
 const S={p:'e',g:'',y:'',c:0,d:0,h:'',r:'',b:null};let live=false,wx=null,i=0,run=0,edit=false;
-const Q={g:{t:'Kim için?',s:'Kim',o:()=>[['k','Kadın'],['e','Erkek']].filter(([g])=>selected.some(item=>item.row[0]==g))},
+function audienceOptions(){
+ const groups=[['k','Kadın'],['e','Erkek']];
+ if(['outfit','garment'].includes(S.p))return [...groups,['all','Fark etmez']];
+ return groups.filter(([g])=>selected.some(item=>item.row[0]==g));
+}
+function shoppingQuery(query){
+ const group={k:'kadın',e:'erkek'}[S.g];
+ if(!group)return query;
+ const rest=query.trim().split(/\s+/).filter(word=>!['kadin','erkek'].includes(norm(word)));
+ return [group,...rest].join(' ');
+}
+const Q={g:{t:'Kim için?',s:'Kim',o:audienceOptions},
 y:{t:'Nerede giyeceksin?',s:'Yer',o:()=>S.p=='m'?[['dis','Dışarıda'],['yol','Yolculukta'],['davet','Mezuniyette']]:[['ev','Evde'],['dis','Dışarıda'],['spor','Sporda'],['yol','Yolculukta'],['davet','Mezuniyette']]},
 l:{t:'Hangi şehir, hangi gün?'},
 h:{t:'Hava nasıl olacak?',o:()=>[['c','Soğuk','10° altı'],['m','Serin','10-18°'],['w','Ilık','18° üstü']]},
 r:{t:'Yağmur var mı?',o:()=>[['0','Yok'],['1','Var']]},
 b:{t:'Bütçen ne kadar?',o:()=>[...(S.p=='m'?(S.g=='k'?[2000,3000]:[2500,3500]):S.g=='k'?[300,500]:[2000,2500]).map(n=>[n,n.toLocaleString('tr-TR')+" TL'ye kadar"]),[0,'Fark etmez']]}};
-const steps=()=>[...(['outfit','garment'].includes(S.p)?[]:['g']),'y',...(live?['l']:['h',...(S.y=='ev'?[]:['r'])]),...(S.y=='davet'||['outfit','garment'].includes(S.p)?[]:['b'])];
+const steps=()=>['g','y',...(live?['l']:['h',...(S.y=='ev'?[]:['r'])]),...(S.y=='davet'||['outfit','garment'].includes(S.p)?[]:['b'])];
 const lab=k=>k=='l'?C[S.c][0]+', '+dn(S.d):(Q[k].o().find(o=>o[0]===S[k])||['',''])[1];
 const dn=n=>{if(!n)return'bugün';const d=new Date();d.setDate(d.getDate()+n);return n==1?'yarın':d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})};
 function show(s){for(const x of['s0','s1','s2'])$(x).hidden=x!=s;$('band').style.display=s=='s2'?'block':'none';$('stage').hidden=s=='res';$('res').hidden=s!='res';$('stage').classList.remove('tie');syncSceneTimer();scrollTo(0,0)}
@@ -300,7 +311,7 @@ function renderLook(){
   const info=document.createElement('small');info.textContent=item.slot+' · '+(item.buy?'Alışveriş önerisi':'Dolabımdan');
   li.append(info,title);
   if(item.buy)for(const [name,url] of [['Trendyol',tr],['Hepsiburada',hb]]){
-   const a=document.createElement('a');a.href=url(item.name);a.textContent=name;a.target='_blank';a.rel='noopener';li.append(a)
+   const a=document.createElement('a');a.href=url(shoppingQuery(item.name));a.textContent=name;a.target='_blank';a.rel='noopener';li.append(a)
   }
   $('fit').append(li);
  }
@@ -360,10 +371,10 @@ function renderGarment(){
  $('t').textContent=name+' kombini';
  $('why').textContent=activity+' '+{c:'Sıcak tutan bir katman ekle.',m:'Yanına ince bir katman al.',w:'Hafif kumaşlar tercih et.'}[S.h]+(S.r=='1'&&S.y!='ev'?' Yağmur için yanına şemsiye al.':'');
  $('pro').hidden=true;
- $('sq').textContent='Katalogda bu aramaya uyan model yok. Mağazada ara: '+query;
- $('more').innerHTML=[['Trendyol',tr],['Hepsiburada',hb]].map(([n,url])=>`<a href="${url(query)}" target="_blank" rel="noopener">${n}</a>`).join('');
+ $('sq').textContent='Katalogda bu aramaya uyan model yok. Mağazada ara: '+shoppingQuery(query);
+ $('more').innerHTML=[['Trendyol',tr],['Hepsiburada',hb]].map(([n,url])=>`<a href="${url(shoppingQuery(query))}" target="_blank" rel="noopener">${n}</a>`).join('');
  $('ftt').textContent='Birlikte ne giyilir?';
- $('fit').innerHTML=`<li><a href="${tr(companion)}" target="_blank" rel="noopener"><span>Tamamlayıcı parça</span><b>${up(companion)}</b><i>Trendyol</i></a></li>`;
+ $('fit').innerHTML=`<li><a href="${tr(shoppingQuery(companion))}" target="_blank" rel="noopener"><span>Tamamlayıcı parça</span><b>${up(companion)}</b><i>Trendyol</i></a></li>`;
  $('rt').focus({preventScroll:true});
 }
 function render(){
