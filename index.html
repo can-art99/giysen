@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giysen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+/* VOICE: sakin, rahat. IDEA: eşofmanın beli ve bağcığı, arama sırasında bağcık bağlanır. PICTURE: yakın plan siyah bel.
+COLOUR: gri melanj, siyah, beyaz bağcık, dikiş mavisi. TYPE: Unbounded + Figtree. LAYOUT: tek soru tek ekran, sonra sonuç. */
+:root{color-scheme:light dark;--bg:light-dark(#cfcecd,#343333);--fl:light-dark(#b3b1b0,#454343);--card:light-dark(#fff,#1d1c1c);--ink:light-dark(#121111,#f6f5f4);--soft:light-dark(#4c4948,#c4c0be);--line:light-dark(#dedbd9,#403d3c);--blue:light-dark(#1f3fd6,#9fb1ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(circle at 20% 30%,var(--fl) 1px,transparent 1.4px) 0 0/7px 9px,radial-gradient(circle at 70% 60%,var(--fl) .8px,transparent 1.2px) 0 0/11px 5px,var(--bg)}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance;outline:0}h1,.q h2{font-size:clamp(28px,7.4vw,42px)}h2{font-size:24px}h3{font-size:18px}p{margin:0}a{color:inherit}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.ent{--sky:#2f5bea;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;background:var(--sky);transition:background .9s;color:#fff;padding:14px 0 26px}
+.ent[data-w=cloud]{--sky:#52628a}.ent[data-w=rain]{--sky:#212c4b}
+.scn{width:100%;max-width:520px}.rail{display:block;width:100%;height:auto;padding-inline:14px}.wchip{display:grid;gap:2px;width:max-content;max-width:calc(100% - 40px);margin:6px 20px 0;padding:10px 16px;border-radius:18px;background:rgba(255,255,255,.15)}.wchip b{font:600 15px/1.3 Unbounded,sans-serif}.wchip span{font-size:14px;color:#e4e8ff}
+.ent .q{margin:0 auto;padding-top:14px}
+.sk,.st{opacity:0;transition:opacity .7s}.sk.on,.st.on{opacity:1}.st.on .g{animation:sw 1.8s ease-in-out both}
+@keyframes sw{0%{transform:rotate(0)}25%{transform:rotate(3deg)}55%{transform:rotate(-2.4deg)}80%{transform:rotate(1deg)}100%{transform:rotate(0)}}
+.cl{animation:dr 7s ease-in-out infinite alternate}@keyframes dr{to{transform:translateX(16px)}}
+.rn path{stroke:#aab8ff;stroke-width:2.5;stroke-linecap:round;opacity:0;animation:fall 1.1s linear infinite}@keyframes fall{0%{transform:translate(0,-10px);opacity:0}12%{opacity:.9}100%{transform:translate(-26px,230px);opacity:.9}}
+.ent h1{color:#fff;font-size:clamp(36px,10vw,56px)}.lead{margin-top:12px;font-size:17px;color:#e4e8ff;max-width:34ch}
+.ent .sb{background:#fff;border-color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.22)}.ent .sb input{color:#121111}.ent .sb input::placeholder{color:#6b6866}.ent .go{background:#121111;color:#fff}.ent .msg,.ent a{color:#fff}
+.ent .ex{margin:4px 6px 0 0;border:2px solid #fff;border-radius:24px;padding:0 16px;min-height:44px;text-decoration:none;font-weight:600}.ent :focus-visible,.ent .sb:focus-within{outline-color:#fff}
+@media(min-width:900px){.ent{flex-direction:row;gap:56px;padding:24px max(24px,calc((100% - 1080px)/2))}.scn{flex:1 1 0;order:2;max-width:540px}.ent .q{flex:1 1 0;order:1;margin:0;padding:0;max-width:480px}.wchip{margin-left:14px}}
+#s1{margin:auto}
+</style>
+<style>
+#stage{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}.q{width:100%;max-width:600px;margin:auto auto 0;padding:28px 20px 30px;flex:none}
+.sb{display:flex;background:var(--card);border-radius:32px;padding:6px;margin-top:22px;border:2px solid var(--ink)}.sb input{flex:1;border:0;background:none;padding:0 8px 0 18px;min-height:50px;font-size:18px;outline:0}.sb:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.go{border:0;border-radius:26px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 22px;min-height:50px}.msg{margin-top:14px;min-height:24px;font-weight:500}.msg button{border:0;background:none;padding:10px 0;font-weight:700;text-decoration:underline}
+.nav{display:flex;align-items:center;gap:14px;margin-bottom:20px}.nav button{border:0;background:none;min-height:44px;padding:0;font-weight:600;text-decoration:underline}.bar{flex:1;height:6px;border-radius:3px;background:var(--fl)}.bar i{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .3s}
+.op{display:grid;gap:10px;margin-top:22px}.op button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:58px;padding:8px 20px;border:2px solid transparent;border-radius:29px;background:var(--card);font-weight:600;font-size:18px}.op .on{border-color:var(--ink)}@media(hover:hover){.op button:hover{border-color:var(--ink)}}.op small{font-size:14px;font-weight:500;color:var(--soft);text-align:right}
+.op select{min-height:58px;border:2px solid transparent;border-radius:29px;background:var(--card);padding:0 18px;font-size:18px;width:100%}.op label{font-weight:600}.op .go{background:var(--ink);color:var(--bg);justify-content:center;min-height:58px}
+.ld{text-align:center}.ld p{margin-top:10px;font-size:18px;font-weight:500;min-height:54px}
+#band{flex:1 1 200px;min-height:170px;width:100%;display:none}#bow path{stroke-dasharray:1;stroke-dashoffset:1}#bow{opacity:0}.tie #bow{opacity:1}#loose{transition:opacity .25s}
+.tie #band{min-height:330px}.tie #loose{opacity:0}.tie #bow path{stroke-dashoffset:0;transition:stroke-dashoffset .75s ease-in-out}.tie #bow path:nth-child(n+3){transition-delay:.65s}.tie #bow path:nth-child(n+5){transition-delay:1.3s}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="k"><stop offset="0" stop-color="#413c3a"/><stop offset=".35" stop-color="#201d1c"/><stop offset="1" stop-color="#0f0d0d"/></linearGradient></defs></svg><div id="stage">
+<section class="ent" id="s0" data-w="sun"><div class="scn"><svg class="rail" viewBox="0 0 400 228" aria-hidden="true"><g class="sk" data-s="sun"><circle cx="306" cy="136" r="84" fill="#ffd23f" opacity=".22"/><circle cx="306" cy="136" r="60" fill="#ffd23f"/></g><g class="sk" data-s="cloud"><g class="cl"><g fill="#e9eefc"><circle cx="96" cy="100" r="20"/><circle cx="126" cy="88" r="28"/><circle cx="160" cy="102" r="20"/><rect x="76" y="100" width="104" height="22" rx="11"/></g><g transform="translate(168 -10) scale(.7)"><g fill="#e9eefc"><circle cx="96" cy="100" r="20"/><circle cx="126" cy="88" r="28"/><circle cx="160" cy="102" r="20"/><rect x="76" y="100" width="104" height="22" rx="11"/></g></g></g></g><g class="sk" data-s="rain"><g fill="#8c9bc4"><circle cx="96" cy="70" r="20"/><circle cx="130" cy="58" r="28"/><circle cx="166" cy="72" r="20"/><rect x="76" y="70" width="110" height="22" rx="11"/><circle cx="270" cy="62" r="14"/><circle cx="292" cy="54" r="19"/><circle cx="316" cy="64" r="14"/><rect x="256" y="62" width="72" height="14" rx="7"/></g><g class="rn" id="rain"></g></g><path d="M18 24H382" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g class="st" data-s="sun"><g class="g" style="transform-origin:78px 24px;animation-delay:0.0s"><g transform="translate(78 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 68L-54 92L-42 108L-32 100V172H32V100L42 108L54 92L30 68Q0 82-30 68Z" fill="#fff"/></g></g><g class="g" style="transform-origin:200px 24px;animation-delay:0.15s"><g transform="translate(200 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32 68H32L38 150H6L0 106L-6 150H-38Z" fill="#aab8ff"/></g></g><g class="g" style="transform-origin:322px 24px;animation-delay:0.3s"><g transform="translate(322 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-18 68Q0 82 18 68L14 114L40 204H-40L-14 114Z" fill="#fff"/></g></g></g><g class="st" data-s="cloud"><g class="g" style="transform-origin:78px 24px;animation-delay:0.0s"><g transform="translate(78 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 68L-52 98L-48 176H-34L-32 116V178H32V116L34 176H48L52 98L30 68Q0 86-30 68Z" fill="#fff"/><path d="M-18 70Q0 100 18 70M-16 150H16" fill="none" stroke="#aab8ff" stroke-width="3"/></g></g><g class="g" style="transform-origin:200px 24px;animation-delay:0.15s"><g transform="translate(200 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32 68H32L36 204H10L0 116L-10 204H-36Z" fill="#aab8ff"/></g></g><g class="g" style="transform-origin:322px 24px;animation-delay:0.3s"><g transform="translate(322 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 68L-52 98L-48 176H-34L-32 116V178H32V116L34 176H48L52 98L30 68Q0 82-30 68Z" fill="#fff"/><path d="M-32 166H32V178H-32Z" fill="#aab8ff"/><path d="M0 80V166" stroke="#aab8ff" stroke-width="3"/></g></g></g><g class="st" data-s="rain"><g class="g" style="transform-origin:78px 24px;animation-delay:0.0s"><g transform="translate(78 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30 68Q0 88 30 68L54 98L50 204H-50L-54 98Z" fill="#ffd23f"/><path d="M-22 70Q0 106 22 70Q18 50 0 50Q-18 50-22 70Z" fill="#e0a800"/><path d="M0 100V204" stroke="#e0a800" stroke-width="2"/><g fill="#e0a800"><circle cx="-10" cy="124" r="3"/><circle cx="-10" cy="150" r="3"/><circle cx="-10" cy="176" r="3"/></g></g></g><g class="g" style="transform-origin:200px 24px;animation-delay:0.15s"><g transform="translate(200 0)"><path d="M0 24V62" stroke="#fff" stroke-width="3"/><path d="M0 62Q-24 118-14 196H14Q24 118 0 62Z" fill="#aab8ff"/><path d="M-6 100Q-8 150-8 190M6 100Q8 150 8 190M0 196V210q0 10 10 10" fill="none" stroke="#7f8fe6" stroke-width="2.5" stroke-linecap="round"/></g></g><g class="g" style="transform-origin:322px 24px;animation-delay:0.3s"><g transform="translate(322 0)"><path d="M0 24V46M-28 68L0 46L28 68" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32 68H32L36 204H10L0 116L-10 204H-36Z" fill="#fff"/></g></g></g></svg><div class="wchip" aria-hidden="true"><b id="wt">Güneşli, 26°</b><span id="wc">Tişört, şort, elbise</span></div></div><div class="q"><h1>Giysen</h1><p class="lead">Aradığın ürünü yaz. Hava ve gideceğin yere göre en uygununu bulalım.</p><form class="sb" id="sf"><input id="inp" aria-label="Ürün" placeholder="Örn. siyah eşofman, mont" autocomplete="off" enterkeyhint="search" maxlength="60"><button class="go">Ara</button></form><div class="msg" id="msg" aria-live="polite"></div></div></section>
+<section class="q" id="s1" hidden><div class="nav"><button type="button" id="bk">Geri</button><div class="bar"><i id="pg"></i></div></div><h2 id="qt" tabindex="-1"></h2><div class="op" id="op"></div></section>
+<section class="q ld" id="s2" hidden><h2 id="lt" tabindex="-1">Aranıyor</h2><p id="lp" aria-live="polite"></p></section>
+<svg id="band" viewBox="0 0 400 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><linearGradient id="rb" x2="0" y2="1"><stop offset="0" stop-color="#3b3736"/><stop offset=".3" stop-color="#1f1c1c"/><stop offset="1" stop-color="#0d0c0c"/></linearGradient><pattern id="rp" width="9" height="10" patternUnits="userSpaceOnUse"><path d="M2 0v10" stroke="#000" stroke-width="3"/><path d="M5 0v10" stroke="#57514f" stroke-width="1"/></pattern></defs>
+<path d="M-900 92H1300V900H-900z" fill="#171515"/><path d="M200 96C206 190 200 260 200 420" stroke="#000" stroke-width="4" fill="none"/><path d="M206 96C212 190 206 260 206 420" stroke="#5d5755" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/><path d="M40 96C20 170-10 220-50 260M360 96C380 170 410 220 450 260" stroke="#4b4644" stroke-width="3" fill="none"/><path d="M90 130c10 40 6 80-12 120M310 130c-8 44-2 84 14 124" stroke="#272423" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M-900 6H1300V94H-900z" fill="url(#rb)"/><path d="M-900 10H1300V90H-900z" fill="url(#rp)" opacity=".6"/><path d="M-900 94H1300" stroke="#000" stroke-width="4"/><path d="M-900 101H1300" stroke="#5d5755" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g fill="#080707" stroke="#b9b5b2" stroke-width="4"><circle cx="160" cy="52" r="10"/><circle cx="240" cy="52" r="10"/></g>
+<g id="loose" fill="none" stroke="#f7f5f3" stroke-width="9" stroke-linecap="round"><path d="M160 54C150 90 176 118 164 168"/><path d="M240 54C254 86 226 112 242 148"/><path d="M164 168l-3 14M242 148l4 14" stroke="#9d9894"/></g>
+<g id="bow" fill="none" stroke="#f7f5f3" stroke-width="9" stroke-linecap="butt"><path pathLength="1" d="M160 54C164 84 184 100 200 112"/><path pathLength="1" d="M240 54C236 84 216 100 200 112"/><path pathLength="1" d="M200 112C160 66 96 92 108 126S172 136 200 112"/><path pathLength="1" d="M200 112C240 66 304 92 292 126S228 136 200 112"/><path pathLength="1" d="M200 112C186 150 176 170 164 214"/><path pathLength="1" d="M200 112C214 146 228 166 232 200"/><path pathLength="1" d="M190 112h22" stroke-width="22"/></g></svg>
+</div>
+<style>
+#res{max-width:760px;margin:auto;padding:20px 16px 48px;display:grid;gap:14px}.rh{display:flex;align-items:center;justify-content:space-between;gap:12px}.rh button,.ed button{border:2px solid var(--ink);background:none;border-radius:24px;min-height:44px;padding:0 16px;font-weight:600}.ed{display:flex;flex-wrap:wrap;gap:8px}.ed button{background:var(--card);border-color:transparent}
+.c{background:var(--card);border-radius:22px;padding:20px}.sum{display:grid;grid-template-columns:1fr 112px;gap:8px 14px;align-items:center}.sum svg,.ls svg{background:light-dark(#dddbd9,#8b8785);border-radius:12px;padding:6px}.sum svg{width:112px;grid-row:1/3;grid-column:2}.wx{grid-column:1/-1;border-bottom:2px dashed var(--line);padding-bottom:14px;margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.wx b{font:600 34px/1.1 Unbounded,sans-serif}.wx small{font-size:14px;color:var(--soft);flex-basis:100%}.sum .tx{grid-column:1}.sum .tx p{margin-top:8px}.sum .wx~svg{grid-row:2}
+.ls{list-style:none;margin:8px 0 0;padding:0}.ls a{display:grid;grid-template-columns:52px 1fr auto;gap:0 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}.ls li:first-child a{border:0}.ls svg{width:52px;padding:3px;border-radius:8px}#all{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:24px;background:none;font-weight:700;margin:6px 0}.ls b{display:block;font-weight:600;line-height:1.3}.ls small{display:block;font-size:14px;color:var(--soft)}.ls em{font-style:normal;font-size:14px;font-weight:700;color:var(--blue)}
+.pr{text-align:right;font-weight:700;font-size:17px;white-space:nowrap}.pr s{display:block;font-size:14px;font-weight:400;color:var(--soft)}.pr.n{font-size:14px;font-weight:500;color:var(--soft)}.note{font-size:14px;color:var(--soft);margin-top:8px}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.bt a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:26px;background:var(--ink);color:var(--card);font-weight:700;text-decoration:none}
+.ft{list-style:none;padding:0;margin:8px 0 0}.ft a{display:flex;gap:12px;align-items:center;min-height:50px;border-top:1px solid var(--line);text-decoration:none}.ft li:first-child a{border:0}.ft span{color:var(--soft);width:76px;flex:none}.ft b{font-weight:600}.ft i{margin-left:auto;font-style:normal;font-size:14px;text-decoration:underline;flex:none}
+</style>
+<main id="res" hidden><div class="rh"><h2 id="rt" tabindex="-1"></h2><button type="button" id="nw">Yeni arama</button></div><div class="ed" id="ed"></div>
+<section class="c sum"><div class="wx" id="wx"></div><div class="tx"><h3 id="t"></h3><p id="why"></p></div><svg id="pic" viewBox="20 10 260 375" aria-hidden="true"></svg></section>
+<section class="c" id="pro"><h3 id="cnt"></h3><p class="note" id="gn"></p><ul class="ls" id="ls"></ul><button type="button" id="all">Hepsini göster</button><p class="note">Çizimler temsili. Fiyatlar 7 Aralık 2026'da mağaza ve satış sayfalarından elle toplandı ve değişmiş olabilir. Güncel fiyat ve beden için mağazaya git.</p></section>
+<section class="c"><h3>Güncel fiyatlara mağazada bak</h3><p class="note" id="sq"></p><div class="bt" id="more"></div></section>
+<section class="c"><h3 id="ftt"></h3><ul class="ft" id="fit"></ul></section></main>
+<script>{
+const $=i=>document.getElementById(i),H='https://haydigiy.com/',U='https://hummel.com.tr/',M='https://www.mavi.com/';
+// [cins, mağaza, ad, fiyat, eski fiyat, iç (s:şardonlu o:orta i:ince), paça (l:lastikli/dar b:bol d:düz), açıklama, link]
+const P=[
+['k','Haydigiy','3 İplik Şardonlu Eşofman Altı',329.99,0,'s','','İçi şardonlu, S-XL',H+'3-iplik-sardonlu-esofman-alti-siyah-542761005-105282'],
+['k','Haydigiy','3 İplik Şardonlu Biyeli Eşofman Altı',349.99,0,'s','','İçi şardonlu, S-XL',H+'3-iplik-sardonlu-biyeli-esofman-alti-siyah-541351878-93819'],
+['k','Haydigiy','Paça Lastikli 3 İplik Eşofman Altı',299.99,0,'o','l','Lastikli paça, S-XXL',H+'paca-lastikli-3-iplik-esofman-alti-siyah-209561878-18589'],
+['k','Haydigiy','Üç İplik Palazzo Eşofman Altı',319.99,0,'o','b','Bol paça, S-XL',H+'uc-iplik-palazzo-esofman-alti-siyah-209701878-20836'],
+['k','Haydigiy','2 İplik Eşofman Altı',269.99,299.99,'i','','İnce kumaş, S-XL',H+'2-iplik-esofman-alti-siyah-520271857'],
+['k','Haydigiy','2 İplik Paça Stoperli Eşofman Altı',259.99,269.99,'i','l','İnce kumaş, stoperli paça, S-XL',H+'2-iplik-paca-storperli-esofman-alti-siyah-523501857'],
+['k','Haydigiy','Baskılı Palazzo 2 İplik Eşofman Altı',259.99,0,'i','b','İnce kumaş, bol paça, baskılı, S-XL',H+'baskili-palazzo-2-iplik-esofman-alti-siyah-300671878-80492'],
+['k','Haydigiy','Vorteks İki İplik Baskılı Eşofman Altı',299.99,359.99,'i','','İnce kumaş, baskılı, S-XL',H+'vorteks-iki-iplik-baskili-esofman-alti-siyah-757052180-98027'],
+['k','Haydigiy','Modal Pileli Eşofman Altı',399.99,419.99,'','','Modal, pileli, S-2XL',H+'modal-pileli-esofman-alti-siyah-535791567'],
+['k','Mavi','Logo Baskılı Siyah Eşofman Altı',0,0,'s','b','İçi şardonlu, geniş paça',M+'mavi-logo-baskili-siyah-esofman-alti/p/1011124-900'],
+['k','Mavi','Siyah Basic Eşofman Altı, Slim Straight',0,0,'i','l','Şardonsuz, lastikli paça',M+'siyah-basic-esofman-alti/p/1010654-900'],
+['k','Mavi','Siyah Basic Eşofman Altı, Baggy',0,0,'i','b','Şardonsuz, geniş düz paça',M+'siyah-basic-esofman-alti/p/1011290-900'],
+['e','U.S. Polo Assn.','Erkek Siyah Eşofman Altı',1402.46,1649.95,'','','Sepette fiyatı. %91 polyester, %9 elastan, XS-4XL','https://tr.uspoloassn.com/erkek-siyah-esofman-alti-50309938-vr046/'],
+['e','Hummel','T-Pulse Regular Eşofman Altı',1699.95,0,'','l','%50 pamuk, %50 polyester, lastikli paça, S-2XL',U+'t-pulse-male-co-regular-esofman-alti_211410'],
+['e','Hummel','Yuca Eşofman Altı',1999.95,0,'','b','%85 pamuk, bol paça, S-2XL',U+'yuca-esofman-alti_212079'],
+['e','Hummel','Yissa Eşofman Altı',2299.95,0,'','l','%72 pamuk, ribanalı paça, S-2XL',U+'yissa-esofman-alti_208409'],
+['e','Hummel','Nova Cargo Eşofman Altı',2309.95,3299.95,'','d','%79 pamuk, bol kalıp, düz paça, S-2XL',U+'nova-cargo-esofman-alti_211406'],
+['e','Hummel','Alexe Eşofman Altı',2599.95,0,'','l','%85 pamuk, manşetli paça, S-2XL',U+'alexe-esofman-alti_212576'],
+['e','Hummel','Inter Eşofman Altı',2699.95,0,'','l','%75 polyester, dar paça, XS-2XL',U+'inter-esofman-alti_204416']];
+const MO=[
+['k','Mavi','Su İtici Dik Yaka Şişme Mont',1999.99,0,'c',1,'Kod 110698, şişme, su itici, mor ve ekru renkleri var','Mavi 110698 şişme mont'],
+['k','Bershka','Şişme Mont',1990,0,'c',0,'Poliamid, şişme','Bershka kadın şişme mont'],
+['k','Pull&Bear','Kısa Kapüşonlu Şişme Mont',2490,0,'m',0,'Kısa kesim, kapüşonlu','Pull&Bear kısa kapüşonlu şişme mont'],
+['k','Stradivarius','Kapüşonlu Şişme Ceket',2490,0,'m',0,'Kapüşonlu, şişme','Stradivarius kapüşonlu şişme ceket'],
+['k','Colin\'s','Regular Fit Kapüşonlu Mont',1699.99,2199.99,'m',0,'Sepette fiyatı. Astarlı, çıkarılabilir kapüşon','Colin\'s regular fit kapüşonlu çıkarılabilir kadın siyah mont'],
+['k','Koton','Düğmeli Kruvaze Siyah Kaban',2519.99,0,'m',0,'Kod 6WAK00281EW, kruvaze','Koton 6WAK00281EW kaban'],
+['k','Nike','Sportswear Classic Puffer Therma-FIT',7199,0,'c',0,'Bol kesim, kapüşonlu, geri dönüştürülmüş malzeme','Nike Sportswear Classic Puffer Therma-FIT kadın'],
+['e','Mavi','Su İtici Kapüşonlu Gri Şişme Mont',2309.99,0,'c',1,'Kod 0110651-85550, kapüşonlu, şişme, su itici','Mavi 0110651-85550'],
+['e','Mavi','Logo Nakışlı Gri Bomber Ceket',2099.99,0,'m',0,'Kod 0110774-70144, ince bomber','Mavi 0110774-70144'],
+['e','Mavi','Nakışlı Siyah Mevsimlik Mont',3199.99,0,'m',0,'Mevsimlik, nakışlı','Mavi erkek nakışlı siyah mevsimlik mont'],
+['e','Mavi','Kapüşonlu Siyah Ceket',0,0,'w',1,'Kod 0110348-900, su itici, orta kalınlık, mevsimlik','Mavi 0110348-900'],
+['e','Mavi','Kahverengi İnce Ceket, Loose Fit',2099.99,2999.99,'w',0,'Kod 0212059-88615, ince','Mavi 0212059-88615'],
+['e','Mango','Cepli Su Geçirmez Trençkot',3499.99,6299.99,'w',1,'Siyah ve bej, regular fit, su geçirmez','https://shop.mango.com/tr/tr/p/erkek/gabardin-trenckotlar/cepli-su-gecirmez-trenckot/27074405/99/00']];
+const EX='<button type="button" class="ex" data-q="siyah eşofman">Siyah eşofman ile dene</button> <button type="button" class="ex" data-q="mont">Mont ile dene</button>';
+const tr=q=>'https://www.trendyol.com/sr?q='+encodeURIComponent(q),hb=q=>'https://www.hepsiburada.com/ara?q='+encodeURIComponent(q),tl=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL',up=s=>s[0].toLocaleUpperCase('tr')+s.slice(1),wait=m=>new Promise(r=>setTimeout(r,m));
+const C=[['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Bursa',40.19,29.06],['Antalya',36.9,30.7],['Adana',37,35.32],['Konya',37.87,32.48],['Gaziantep',37.07,37.38],['Trabzon',41,39.72],['Erzurum',39.9,41.27]];
+const S={p:'e',g:'',y:'',c:0,d:0,h:'',r:'',b:null};let live=false,wx=null,i=0,run=0,edit=false;
+const Q={g:{t:'Kim için?',s:'Kim',o:()=>[['k','Kadın'],['e','Erkek']].filter(([g])=>selected.some(item=>item.row[0]==g))},
+y:{t:'Nerede giyeceksin?',s:'Yer',o:()=>S.p=='m'?[['dis','Dışarıda'],['yol','Yolculukta'],['davet','Mezuniyette']]:[['ev','Evde'],['dis','Dışarıda'],['spor','Sporda'],['yol','Yolculukta'],['davet','Mezuniyette']]},
+l:{t:'Hangi şehir, hangi gün?'},
+h:{t:'Hava nasıl olacak?',o:()=>[['c','Soğuk','10° altı'],['m','Serin','10-18°'],['w','Ilık','18° üstü']]},
+r:{t:'Yağmur var mı?',o:()=>[['0','Yok'],['1','Var']]},
+b:{t:'Bütçen ne kadar?',o:()=>[...(S.p=='m'?(S.g=='k'?[2000,3000]:[2500,3500]):S.g=='k'?[300,500]:[2000,2500]).map(n=>[n,n.toLocaleString('tr-TR')+" TL'ye kadar"]),[0,'Fark etmez']]}};
+const steps=()=>['g','y',...(live?['l']:['h',...(S.y=='ev'?[]:['r'])]),...(S.y=='davet'?[]:['b'])];
+const lab=k=>k=='l'?C[S.c][0]+', '+dn(S.d):(Q[k].o().find(o=>o[0]===S[k])||['',''])[1];
+const dn=n=>{if(!n)return'bugün';const d=new Date();d.setDate(d.getDate()+n);return n==1?'yarın':d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})};
+function show(s){for(const x of['s0','s1','s2'])$(x).hidden=x!=s;$('band').style.display=s=='s2'?'block':'none';clock(s=='s0');$('stage').hidden=s=='res';$('res').hidden=s!='res';$('stage').classList.remove('tie');scrollTo(0,0)}
+function ask(){const L=steps(),k=L[i],q=Q[k];show('s1');$('qt').textContent=q.t;$('pg').style.width=(i+1)/L.length*100+'%';
+ if(k=='l'){$('op').innerHTML=`<label for="city">Şehir</label><select id="city">${C.map((c,n)=>`<option value="${n}">${c[0]}</option>`).join('')}</select><label for="day">Gün</label><select id="day">${Array.from({length:14},(_,n)=>`<option value="${n}">${up(dn(n))}</option>`).join('')}</select><button type="button" class="go" data-l>Devam</button>`;$('city').value=S.c;$('day').value=S.d}
+ else $('op').innerHTML=q.o().map((o,n)=>`<button type="button" data-v="${n}"${o[0]===S[k]?' class="on"':''}>${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</button>`).join('');
+ $('qt').focus({preventScroll:true})}
+$('op').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=steps()[i];
+ if(k=='l'){S.c=+$('city').value;S.d=+$('day').value}else{const v=Q[k].o()[b.dataset.v][0];if(k=='g'&&v!=S.g)S.b=null;S[k]=v}
+ const L=steps(),miss=L.findIndex(x=>x!='l'&&(S[x]===''||S[x]===null));
+ if(edit&&miss<0)return search();if(edit){i=miss;return ask()}
+ if(++i<L.length)ask();else search()});
+$('bk').addEventListener('click',()=>{if(edit){const L=steps();if(!L.some(x=>x!='l'&&(S[x]===''||S[x]===null))){edit=false;return render()}}if(i){i--;ask()}else{edit=false;show('s0')}});
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ş/g,'s').replace(/ı/g,'i').replace(/[öô]/g,'o').replace(/ü/g,'u').replace(/ğ/g,'g').replace(/ç/g,'c');
+function start(p){Object.assign(S,{p:p||'e',g:'',y:'',h:'',r:'',b:null});i=0;edit=false;$('inp').blur();ask()}
+function words(value) {
+ return norm(value).replace(/\bt[ -]?shirt\b/g,'tisort').replace(/\besortman\b/g,'esofman')
+  .replace(/\btrenc\b/g,'trenckot').split(/[^a-z0-9]+/).filter(Boolean);
+}
+const catalog = [
+ ...P.map(row=>({row, family:'e', tags:'siyah eşofman altı'})),
+ ...MO.map(row=>({row, family:'m', tags:'dış giyim '+(row[2].includes('Puffer')?'şişme mont':'')}))
+].map(item=>{
+ const {row,tags}=item;
+ const lookup=row[8].startsWith('http')?'':row[8].replace(row[1],'');
+ const terms=new Set(words([tags,row[2],row[7],lookup,row[0]=='k'?'kadın':'erkek'].join(' ')));
+ // Mavi aynı zamanda marka adı. Renk sorgusu yalnız ürün bilgisinden eşleşir.
+ const brand=words(row[1]).filter(word=>word!='mavi');
+ return {...item,terms:new Set([...terms,...brand])};
+});
+function matches(query) {
+ const terms=words(query);
+ return terms.length?catalog.filter(item=>terms.every(term=>item.terms.has(term))):[];
+}
+let selected=[];
+function submitQuery(value) {
+ const query=value.trim()||'siyah eşofman';
+ $('inp').value=query;
+ selected=matches(query);
+ // Genel mont aramasında tüm dış giyim modelleri öneriye katılır.
+ if(words(query).join(' ')=='mont')selected=catalog.filter(item=>item.family=='m');
+ $('msg').replaceChildren();
+ if(selected.length){
+  const families=[...new Set(selected.map(item=>item.family))];
+  if(families.length==1)return start(families[0]);
+  $('msg').append('Hangi ürün grubuna bakalım? ');
+  for(const family of families){
+   const button=document.createElement('button');
+   button.type='button';button.className='ex';
+   button.textContent=family=='e'?'Eşofman':'Dış giyim';
+   button.onclick=()=>{selected=selected.filter(item=>item.family==family);start(family)};
+   $('msg').append(button);
+  }
+  return;
+ }
+ $('msg').append('“'+query+'” için katalogda eşleşen model yok. ');
+ for(const [label,url] of [['Trendyol',tr],['Hepsiburada',hb]]){
+  const link=document.createElement('a');
+  link.textContent=label+'’da ara';
+  link.href=url(query);
+  link.target='_blank';
+  link.rel='noopener';
+  $('msg').append(link,' ');
+ }
+}
+$('sf').addEventListener('submit',e=>{e.preventDefault();submitQuery($('inp').value)});
+$('msg').addEventListener('click',e=>{if(e.target.dataset.q)submitQuery(e.target.dataset.q)});
+function rowsFor(family){return selected.filter(item=>item.family==family).map(item=>item.row)}
+$('nw').addEventListener('click',()=>{run++;$('inp').value='';$('msg').innerHTML=EX;show('s0')});
+$('all').addEventListener('click',()=>{for(const l of $('ls').children)l.hidden=false;$('all').hidden=true});
+$('ed').addEventListener('click',e=>{const b=e.target.closest('button');if(b){edit=true;i=steps().indexOf(b.dataset.k);ask()}});
+const get=async c=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),6000);try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=14`,{signal:a.signal});if(!r.ok)throw 0;return(await r.json()).daily}finally{clearTimeout(t)}};
+async function search(){const me=++run,f=matchMedia('(prefers-reduced-motion:reduce)').matches?.3:1;show('s2');$('lt').focus({preventScroll:true});void $('band').getBoundingClientRect();$('stage').classList.add('tie');wx=null;
+ $('lp').textContent=live?C[S.c][0]+' için hava durumuna bakılıyor':'Havaya uygun kumaş seçiliyor';
+ const [d]=await Promise.all([live?get(C[S.c]).catch(()=>null):null,wait(1000*f)]);if(me!=run)return;
+ if(live){const x=d&&d.temperature_2m_max[S.d];if(x==null){live=false;S.h=S.r='';edit=true;i=2;ask();$('qt').textContent='Hava bilgisi alınamadı. Hava nasıl olacak?';return}
+  const r=d.precipitation_probability_max[S.d];wx={x:Math.round(x),n:Math.round(d.temperature_2m_min[S.d]),r};S.h=x<10?'c':x<=18?'m':'w';S.r=r>=50?'1':'0'}
+ if(S.y!='davet'){$('lp').textContent=rowsFor(S.p).filter(p=>p[0]==S.g).length+' model karşılaştırılıyor';await wait(900*f)}if(me!=run)return;
+ $('lp').textContent='Kombin hazırlanıyor';await wait(800*f);if(me==run){edit=false;render()}}
+function pants(p){
+ const L={l:'M78 48C62 150 66 250 88 352L132 352C140 270 145 200 150 152',b:'M78 48C56 150 42 260 34 372L130 372C140 280 146 200 150 152',d:'M80 48C66 150 64 260 66 372L130 372C140 280 146 200 150 152',k:'M84 48C74 150 78 260 84 372L130 372C140 280 146 200 150 152'}[p];
+ const leg=`<path d="${L}L151 48Z" fill="url(#k)" stroke="#6b6461" stroke-width="2"/>`+(p=='l'?'<path d="M88 350h44l-3 26h-37z" fill="#0c0a0a" stroke="#6b6461" stroke-width="2"/>':'')+(p=='k'?'<path d="M112 80C106 180 106 280 107 370" stroke="#6b6461" stroke-width="3" fill="none"/>':'<path d="M98 70C84 92 82 112 81 134" stroke="#8a827e" stroke-width="4" fill="none"/>');
+ return leg+`<g transform="matrix(-1 0 0 1 300 0)">${leg}</g><path d="M80 22h140l2 30H78z" fill="#151211" stroke="#6b6461" stroke-width="2"/>`+(p=='k'?'<path d="M104 22v30M196 22v30" stroke="#6b6461" stroke-width="5"/>':'<path d="M144 42C134 66 142 84 136 112M156 42C168 64 158 80 166 102" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>')}
+function coat(k){const q=k=='c'?[96,110]:0;
+ const body={c:'M92 86Q150 66 208 86L218 305Q150 326 82 305Z',m:'M92 80Q150 62 208 80L222 352Q150 366 78 352Z',w:'M94 84Q150 68 206 84L214 268Q150 282 86 268Z'}[k];
+ const arm=`<path d="M94 86L52 126L38 282L74 288L90 170Z" fill="url(#k)" stroke="#6b6461" stroke-width="2"/>`;
+ const q2=k=='c'?[0,1,2,3,4].map(n=>`<path d="M84 ${118+n*38}Q150 ${130+n*38} 216 ${118+n*38}" stroke="#6b6461" stroke-width="2" fill="none"/>`).join('')+[0,1,2,3].map(n=>`<path d="M56 ${150+n*34}l32 8" stroke="#6b6461" stroke-width="2"/>`).join(''):'';
+ const top=k=='c'?'<path d="M112 84C108 28 192 28 188 84C170 70 130 70 112 84Z" fill="#151211" stroke="#6b6461" stroke-width="2"/>':k=='m'?'<path d="M150 74L116 78L138 150L150 120L162 150L184 78Z" fill="#151211" stroke="#6b6461" stroke-width="2"/><circle cx="150" cy="190" r="4" fill="#8a827e"/><circle cx="150" cy="250" r="4" fill="#8a827e"/><circle cx="150" cy="310" r="4" fill="#8a827e"/>':'<path d="M118 74C128 92 172 92 182 74L172 66C160 76 140 76 128 66Z" fill="#151211" stroke="#6b6461" stroke-width="2"/><path d="M86 254Q150 268 214 254L214 270Q150 284 86 270Z" fill="#151211" stroke="#6b6461" stroke-width="2"/>';
+ return `<path d="${body}" fill="url(#k)" stroke="#6b6461" stroke-width="2"/>${q2}${arm}<g transform="matrix(-1 0 0 1 300 0)">${arm}</g>${top}<path d="M150 ${k=='c'?96:90}V${k=='m'?352:k=='w'?276:316}" stroke="#8a827e" stroke-width="3"/>`}
+function renderM(){
+ const {g,y,h,r}=S,rain=r=='1',G=g=='k'?'kadın ':'erkek ';let t,why,fit,q;
+ if(y=='davet'){t=h=='c'?'Mezuniyete kaşe veya yün kaban giy':h=='m'?'Mezuniyete kaban ya da blazer giy':'Mezuniyete blazer ceket yeter';
+  why='Törende şişme mont şık durmaz. '+(h=='c'?'Hava soğuk, kalın kumaşlı kaban hem sıcak tutar hem şık durur.':h=='m'?'Hava serin, orta kalınlıkta kaban yeter.':'Hava ılık, ceketi yanında taşıyabilirsin.')+(rain?' Yağmur için şemsiye al.':'');
+  q=G+(h=='w'?'blazer ceket':'kaban');fit=[['Üst',g=='k'?'saten gömlek':'beyaz gömlek'],['Alt','siyah kumaş pantolon'],['Ayakkabı',rain?'deri bot':g=='k'?'topuklu ayakkabı':'klasik deri ayakkabı']]
+ }else{
+  t={c:'Kalın, şişme mont',m:'Orta kalınlıkta mont veya kaban',w:'İnce, mevsimlik ceket'}[h]+(rain?', su itici':'');
+  why={c:'Bu havada dolgulu, kapüşonlu mont sıcak tutar.',m:'Bu havada kalın mont terletir, orta kalınlık yeter.',w:'Bu havada ince ceket yeter, içine tişört ya da ince sweatshirt giy.'}[h]+(rain?' Yağmur var, su itici kumaş seç, kapüşonlu olması işini görür.':'')+(y=='yol'?' Yolculukta çıkarıp katlayabileceğin bir mont rahat eder.':'');
+  fit=[['İç',h=='c'?'kalın sweatshirt':h=='m'?'sweatshirt':'basic tişört'],...(h=='c'?[['Aksesuar','bere ve eldiven']]:[]),['Alt',g=='k'?'kot pantolon':'siyah pantolon'],['Ayakkabı',rain?'su geçirmez bot':'sneaker'],...(rain?[['Yanına','şemsiye']]:[])];
+  q=G+{c:'şişme mont',m:'mont',w:'mevsimlik ceket'}[h]+(rain?' su itici':'')}
+ show('res');$('rt').textContent=$('inp').value;$('pic').innerHTML=coat(y=='davet'?'m':h);
+ $('ed').innerHTML=steps().map(k=>`<button type="button" data-k="${k}" aria-label="Değiştir: ${lab(k)}">${k=='r'?(r=='1'?'Yağmurlu':'Yağmursuz'):k=='b'&&!S.b?'Her bütçe':lab(k)}</button>`).join('');
+ $('wx').innerHTML=wx?`<b>${wx.x}°</b><span>Gece ${wx.n}°${wx.r==null?'':', yağış ihtimali %'+Math.round(wx.r)}</span><small>${C[S.c][0]}, ${dn(S.d)}. Hava verisi: Open-Meteo</small>`:`<b>${{c:'Soğuk',m:'Serin',w:'Ilık'}[h]}</b><span>${{c:'10° altı',m:'10-18°',w:'18° üstü'}[h]}${rain?', yağmurlu':', yağmursuz'}</span><small>Senin seçtiğin hava</small>`;
+ $('t').textContent=t;$('why').textContent=why;$('ftt').textContent=y=='davet'?'Ne giysen?':'Altına ve yanına ne giysen?';
+ $('fit').innerHTML=fit.map(([a,b])=>`<li><a href="${tr(G+b)}" target="_blank" rel="noopener"><span>${a}</span><b>${up(b)}</b><i>Trendyol</i></a></li>`).join('');
+ q=$('inp').value;$('sq').textContent='Aranacak: '+q;$('more').innerHTML=[['Trendyol',tr],['Hepsiburada',hb]].map(([n,f])=>`<a href="${f(q)}" target="_blank" rel="noopener">${n}</a>`).join('');
+ $('pro').hidden=false;
+ const B=y=='davet'?0:+S.b,N='cmw',R=rowsFor('m').filter(p=>p[0]==g&&(!B||(p[3]&&p[3]<=B))).map(p=>{const a=p[5]==h,w=rain&&p[6];return{p,a,w,k:(a?3:Math.abs(N.indexOf(p[5])-N.indexOf(h))==1?1:-2)+(rain?(p[6]?2:-1):0)}}).sort((x,z)=>z.k-x.k||(x.p[3]||1e9)-(z.p[3]||1e9));
+ $('cnt').textContent=R.length?R.length+' model bulundu':'Bu bütçede model yok';
+ $('gn').textContent=R.length?'Kalınlığa'+(rain?' ve su iticiliğe':'')+' göre sıralı. Bağlantılar mağazada ürün koduyla arama açar.':'Bütçeyi yukarıdan değiştir ya da mağazada ara.';
+ $('all').hidden=R.length<=4;$('ls').innerHTML=R.map(({p,a,w},n)=>`<li${n>3?' hidden':''}><a href="${p[8].startsWith('http')?p[8]:tr(p[8])}" target="_blank" rel="noopener"><svg viewBox="20 10 260 375" aria-hidden="true">${coat(p[5])}</svg><div><b>${p[2]}</b><small>${p[1]}</small><small>${p[7].replace(/-/g,'\u2011')}</small>${a||w?`<em>${a&&w?'Kalınlığı uygun, su itici':a?'Kalınlığı uygun':'Su itici'}</em>`:''}</div><span class="pr${p[3]?'':' n'}">${p[3]?tl(p[3]):'Fiyat<br>mağazada'}${p[4]?`<s>${tl(p[4])}</s>`:''}</span></a></li>`).join('');
+ $('rt').focus({preventScroll:true})}
+function render(){
+ if(S.p=='m')return renderM();
+ const {g,y,h,r}=S,rain=r=='1'&&y!='ev',G=g=='k'?'kadın ':'erkek ',inn=y=='ev'?(h=='c'?'o':'i'):y=='spor'?'i':h=='c'?'s':h=='m'?'o':'i',hem=rain||y=='spor'||y=='yol'?'l':'b';
+ let t,why,fit,q;
+ if(y=='davet'){t='Mezuniyete eşofman olmaz, siyah kumaş pantolon giy';
+  why='Siyah kalsın ama kumaş pantolona geç. '+(h=='c'?'Hava soğuk, üstüne kaban al.':h=='m'?'Hava serin, ceket yeterli.':'Hava ılık, ceketi yanında taşıyabilirsin.')+(rain?' Yağmur için şemsiye al, süet ayakkabı giyme.':'');
+  fit=g=='k'?[['Alt','siyah kumaş pantolon'],['Üst','saten gömlek'],['Dış',h=='c'?'siyah kaşe kaban':'blazer ceket'],['Ayakkabı',rain?'deri bot':'topuklu ayakkabı']]:[['Alt','siyah kumaş pantolon'],['Üst',h=='c'?'ince balıkçı yaka kazak':'beyaz gömlek'],['Dış',h=='c'?'kaşe kaban':'blazer ceket'],['Ayakkabı',rain?'deri chelsea bot':'klasik deri ayakkabı']];q='siyah '+G+'kumaş pantolon';
+ }else{
+  t={s:'İçi şardonlu',o:'Orta kalınlıkta',i:'İnce'}[inn]+', '+(hem=='l'?'lastikli paça':'bol paça');
+  why={ev:h=='c'?'Evde şardonlu terletebilir, 3 iplik kumaş yeter.':'Evde ince, 2 iplik kumaş en rahatı.',spor:'Sporda vücut ısınır, kalın kumaş terletir.'+(h=='c'?' Dışarıda koşacaksan altına termal tayt giy.':'')+' Lastikli paça ayağına dolanmaz.',dis:{c:'Bu havada dışarıda içi tüylü kumaş sıcak tutar.',m:'Bu havada 3 iplik kumaş ne üşütür ne terletir.',w:'Bu havada ince, 2 iplik kumaş yeter.'}[h],yol:{c:'Yolda sıcak tutar.',m:'Araçta da molada da rahat edersin.',w:'Uzun oturuşta ince kumaş terletmez.'}[h]+' Lastikli paça yerde sürünmez.'}[y]+(rain?' Yerler ıslak, bol paça su çeker.':'');
+  const coat=rain?'yağmurluk':h=='c'?'şişme mont':h=='m'?'bomber ceket':'';
+  fit=y=='ev'?[['Üst',h=='c'?'sweatshirt':'basic tişört'],['Ayak',h=='c'?'peluş ev botu':'ev terliği']]:y=='spor'?[['Üst',h=='c'?'termal spor üst':'nefes alan spor tişört'],...(h!='w'||rain?[['Dış','koşu rüzgarlığı']]:[]),['Ayakkabı','koşu ayakkabısı']]:[['Üst',h=='c'?'kalın kapüşonlu sweatshirt':h=='m'?'gri sweatshirt':'beyaz oversize tişört'],...(coat?[['Dış',coat]]:[]),['Ayakkabı',rain?'su geçirmez sneaker':'beyaz sneaker']];
+  q='siyah '+G+(inn=='s'?'şardonlu ':inn=='o'?'3 iplik ':'ince ')+(hem=='l'?'lastikli paça ':'bol paça ')+'eşofman altı'}
+ show('res');$('rt').textContent=$('inp').value;$('pic').innerHTML=pants(y=='davet'?'k':hem);
+ $('ed').innerHTML=steps().map(k=>`<button type="button" data-k="${k}" aria-label="Değiştir: ${lab(k)}">${k=='r'?(r=='1'?'Yağmurlu':'Yağmursuz'):k=='b'&&!S.b?'Her bütçe':lab(k)}</button>`).join('');
+ $('wx').innerHTML=wx?`<b>${wx.x}°</b><span>Gece ${wx.n}°${wx.r==null?'':', yağış ihtimali %'+Math.round(wx.r)}</span><small>${C[S.c][0]}, ${dn(S.d)}. Hava verisi: Open-Meteo</small>`:`<b>${{c:'Soğuk',m:'Serin',w:'Ilık'}[h]}</b><span>${{c:'10° altı',m:'10-18°',w:'18° üstü'}[h]}${y=='ev'?'':rain?', yağmurlu':', yağmursuz'}</span><small>Senin seçtiğin hava</small>`;
+ $('t').textContent=t;$('why').textContent=why;$('ftt').textContent=y=='davet'?'Ne giysen?':'Yanına ne giysen?';
+ $('fit').innerHTML=fit.map(([a,b])=>`<li><a href="${tr(G+b)}" target="_blank" rel="noopener"><span>${a}</span><b>${up(b)}</b><i>Trendyol</i></a></li>`).join('');
+ q=$('inp').value;$('sq').textContent='Aranacak: '+q;$('more').innerHTML=[['Trendyol',tr],['Hepsiburada',hb]].map(([n,f])=>`<a href="${f(q)}" target="_blank" rel="noopener">${n}</a>`).join('');
+ $('pro').hidden=false;
+ const B=y=='davet'?0:+S.b,R=rowsFor('e').filter(p=>p[0]==g&&(!B||(p[3]&&p[3]<=B))).map(p=>{const a=p[5]==inn,c=p[6]==hem;return{p,a,c,k:(a?3:p[5]?1-2*Math.abs('ios'.indexOf(p[5])-'ios'.indexOf(inn)):0)+(c?2:p[6]?-1:0)}}).sort((x,z)=>z.k-x.k||(x.p[3]||1e9)-(z.p[3]||1e9));
+ $('cnt').textContent=R.length?R.length+' model bulundu':'Bu bütçede model yok';
+ $('gn').textContent=!R.length?'Bütçeyi yukarıdan değiştir ya da mağazada ara.':g=='e'?'Bu modellerin sayfasında kalınlık yazmıyor, sıralama paçaya göre.'+(inn=='s'?' Şardonlu için aşağıdan mağazada ara.':''):'En uygun olan en üstte.';
+ $('all').hidden=R.length<=4;$('ls').innerHTML=R.map(({p,a,c},n)=>`<li${n>3?' hidden':''}><a href="${p[8]}" target="_blank" rel="noopener"><svg viewBox="20 10 260 375" aria-hidden="true">${pants(p[6]||'d')}</svg><div><b>${p[2]}</b><small>${p[1]}</small><small>${p[7].replace(/-/g,'\u2011')}</small>${a||c?`<em>${a&&c?'Kalınlığı ve paçası uygun':a?'Kalınlığı uygun':'Paçası uygun'}</em>`:''}</div><span class="pr${p[3]?'':' n'}">${p[3]?tl(p[3]):'Fiyat<br>mağazada'}${p[4]?`<s>${tl(p[4])}</s>`:''}</span></a></li>`).join('');
+ $('rt').focus({preventScroll:true})}
+const W=[['sun','Güneşli, 26°','Tişört, şort, elbise'],['cloud','Bulutlu, 14°','Sweatshirt, eşofman, ceket'],['rain','Yağmurlu, 9°','Yağmurluk, şemsiye, pantolon']];let wi=0,wtm;
+$('rain').innerHTML=Array.from({length:22},(_,n)=>`<path d="M${n*53%400} 0l-5 14" style="animation-delay:-${(n*.13).toFixed(2)}s"/>`).join('');
+function wset(n){wi=n;$('s0').dataset.w=W[n][0];for(const e of document.querySelectorAll('.sk,.st'))e.classList.toggle('on',e.dataset.s==W[n][0]);$('wt').textContent=W[n][1];$('wc').textContent=W[n][2]}
+const clock=on=>{clearInterval(wtm);if(on&&!matchMedia('(prefers-reduced-motion:reduce)').matches)wtm=setInterval(()=>wset((wi+1)%3),3800)};
+$('msg').innerHTML=EX;wset(0);clock(true);
+// Canlı hava servisine ulaşılabiliyorsa şehir ve gün sorulur, yoksa hava elle seçilir
+get(C[0]).then(()=>{if(!$('s0').hidden)live=true}).catch(()=>{});
+}</script></body></html>
